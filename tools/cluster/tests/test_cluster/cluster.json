@@ -1,0 +1,17 @@
+{
+  "nodes": [
+    {"bindAddress": "127.0.0.1:9090", "peeringPort": 4000},
+    {"bindAddress": "127.0.0.1:9091", "peeringPort": 4001},
+    {"bindAddress": "127.0.0.1:9092", "peeringPort": 4002},
+    {"bindAddress": "127.0.0.1:9093", "peeringPort": 4003}
+  ],
+  "goshimmer": "127.0.0.1:8080",
+  "smartContracts": [
+    {
+      "description": "Smart Contract test",
+      "owner_index_utxodb": 5,
+      "nodes": [0, 1, 2, 3],
+      "quorum": 3
+    }
+  ]
+}

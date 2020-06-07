@@ -31,7 +31,8 @@
     "bindAddress": "{{.BindAddress}}"
   },
   "peering":{
-    "port": {{.PeeringPort}}
+    "port": {{.PeeringPort}},
+    "netid": "127.0.0.1:{{.PeeringPort}}"
   },
   "nodeconn": {
     "address": "127.0.0.1:5000"
