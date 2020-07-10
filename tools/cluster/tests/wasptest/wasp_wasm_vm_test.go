@@ -13,7 +13,7 @@ func TestWasmVMSend5Requests1Sec(t *testing.T) {
 	wasps := setup(t, "test_cluster", "TestWasmVMSend5Requests1Sec")
 
 	err := wasps.ListenToMessages(map[string]int{
-		"bootuprec":           6,
+		"bootuprec":           wasps.NumSmartContracts(),
 		"active_committee":    1,
 		"dismissed_committee": 0,
 		"request_in":          6,
@@ -27,7 +27,7 @@ func TestWasmVMSend5Requests1Sec(t *testing.T) {
 	check(err, t)
 
 	// number 5 is "Wasm VM PoC program" in cluster.json
-	sc := &wasps.SmartContractConfig[5]
+	sc := &wasps.SmartContractConfig[4]
 
 	err = Activate1SC(wasps, sc)
 	check(err, t)
