@@ -5,7 +5,7 @@ if [[ ! -d "$DIR" ]]; then DIR="$PWD"; fi
 
 wwallet -c owner.json init
 wwallet -c owner.json request-funds
-wwallet -c owner.json tr admin init
+wwallet -c owner.json tr admin deploy
 scaddress=$(cat owner.json | jq .tr.address -r)
 wwallet -c owner.json send-funds $scaddress IOTA 100 # operating capital
 
