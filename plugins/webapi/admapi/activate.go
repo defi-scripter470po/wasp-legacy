@@ -9,32 +9,22 @@ import (
 	"net/http"
 )
 
-type ActivateSCRequest struct {
-	Address string `json:"address"` //base58
-}
-
 func HandlerActivateSC(c echo.Context) error {
-	var req ActivateSCRequest
-	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusOK, &misc.SimpleResponse{Error: err.Error()})
-	}
-	addr, err := address.FromBase58(req.Address)
+	scAddress, err := address.FromBase58(c.Param("scaddress"))
 	if err != nil {
-		return c.JSON(http.StatusOK, &misc.SimpleResponse{Error: err.Error()})
+		return c.JSON(http.StatusBadRequest, &misc.SimpleResponse{Error: err.Error()})
 	}
 
-	bd, exist, err := registry.GetBootupData(&addr)
-
+	bd, err := registry.ActivateBootupData(&scAddress)
 	if err != nil {
-		return c.JSON(http.StatusOK, &misc.SimpleResponse{Error: err.Error()})
-	}
-	if !exist {
-		return c.JSON(http.StatusOK, &misc.SimpleResponse{Error: "address not found"})
+		return c.JSON(http.StatusBadRequest, &misc.SimpleResponse{Error: err.Error()})
 	}
 
 	log.Debugw("calling committees.ActivateCommittee", "addr", bd.Address.String())
 
-	committees.ActivateCommittee(bd)
+	if err := committees.ActivateCommittee(bd); err != nil {
+		return c.JSON(http.StatusBadRequest, &misc.SimpleResponse{Error: err.Error()})
+	}
 
 	return c.JSON(http.StatusOK, &misc.SimpleResponse{})
 }
