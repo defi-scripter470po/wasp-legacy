@@ -209,7 +209,7 @@ func TestTakeAllReady(t *testing.T) {
 //        Request2  +       +   +
 //        Request3  +
 //        Request4
-func initSeenTest(t *testing.T) (chain.Mempool, []*request.RequestOnLedger) {
+func initSeenTest(t *testing.T) (chain.MempoolOld, []*request.RequestOnLedger) {
 	log := testlogger.NewLogger(t)
 	rdr, _ := createStateReader(t, log)
 	pool := New(rdr, coretypes.NewInMemoryBlobCache(), log)
