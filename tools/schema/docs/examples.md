@@ -26,7 +26,7 @@ transfer from its address, and can be used to inspect the balance of tokens on t
 address.
 
 In this case we simply create `member`, and pass it to the `member` function, which will
-receive the addres of member1 and a dispersal factor of 100. Finally we check if ctx has
+receive the address of member1 and a dispersal factor of 100. Finally, we check if ctx has
 received an error during the execution of the call. Remember that the only way to pass an
 error from a WasmLib function call is through a panic() call. The code that handles the
 actual call will intercept any panic() that was raised and return an error in that case.

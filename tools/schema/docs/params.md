@@ -6,7 +6,7 @@ the [state](state.md) field definitions, with one addition. The field type can b
 with a question mark, which indicates that that parameter is optional.
 
 The schema tool will automatically generate an immutable structure with member variables
-for proxies to each parameter variable in the params map. It will also generate code to
+for proxies to each parameter variable in the `params` map. It will also generate code to
 check the presence of each non-optional parameter, and it will also verify the parameter's
 data type. This checking is done before the function is called. The user will be able to
 immediately start using the parameter proxy through the structure that is passed to the

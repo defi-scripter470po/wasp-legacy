@@ -17,12 +17,11 @@ function through its `func` interface.
 In addition, when the function that is called is not a View it is possible to pass tokens
 to the function call through this interface. Note that the only way to call a function and
 properly pass tokens to it _within the same contract_ is through the function descriptor,
-because otherwise the incoming()
-function will not register any incoming tokens.
+because otherwise the incoming() function will not register any incoming tokens.
 
 Then the call is made the calling function will be paused and wait for the called function
-to complete. After completion, it may access returned values (if any) through the results
-proxy of the function descriptor.
+to complete. After completion, it may access returned values (if any) through
+the `results` proxy of the function descriptor.
 
 When calling from a View function, it is only possible to call other View functions. The
 ScFuncs interface enforces this at compile-time through the ISCP function context that

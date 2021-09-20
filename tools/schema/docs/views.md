@@ -17,7 +17,7 @@ show up elsewhere.
 For demonstration purposes we provided a View function with the `dividend` smart contract,
 called 'getFactor':
 
-```Rust
+```rust
 // 'getFactor' is a simple View function. It will retrieve the factor
 // associated with the (mandatory) address parameter it was provided with.
 pub fn view_get_factor(_ctx: &ScViewContext, f: &GetFactorContext) {
@@ -40,10 +40,10 @@ pub fn view_get_factor(_ctx: &ScViewContext, f: &GetFactorContext) {
 }
 ```
 
-Return values are passed to the caller through the predefined results() map associated
+Return values are passed to the caller through the predefined `results` map associated
 with the ISCP function context. Again, this works the same way for normal functions,
 although normal functions do not necessarily return values to the caller. The schema tool
-will set up a function-specific results structure with proxies to the result fields in
+will set up a function-specific `results` structure with proxies to the result fields in
 this map.
 
 In the next section we will look at smart contract initialization.

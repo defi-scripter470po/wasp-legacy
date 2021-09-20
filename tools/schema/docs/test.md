@@ -39,7 +39,7 @@ Let's look at the simplest way of initializing a smart contract by using the new
 `SoloContext` in a test function:
 
 ```golang
-    func TestDeploy(t *testing.T) {
+func TestDeploy(t *testing.T) {
     ctx := wasmsolo.NewSoloContext(t, dividend.ScName, dividend.OnLoad)
     require.NoError(t, ctx.ContractExists(dividend.ScName))
 }
