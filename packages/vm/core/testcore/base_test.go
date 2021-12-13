@@ -16,12 +16,12 @@ func Test1(t *testing.T) {
 	env.EnablePublisher(true)
 	chain := env.NewChain(nil, "chain1")
 	defer chain.Log.Sync()
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 	chain.AssertTotalIotas(1)
 	chain.AssertCommonAccountIotas(1)
-	env.AssertAddressIotas(chain.OriginatorAddress, solo.Saldo-solo.ChainDustThreshold-1)
+	env.AssertAddressIotas(chain.OriginatorAddress, solo.Saldo-1)
 	env.WaitPublisher()
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 }
 
 func TestNoContractPost(t *testing.T) {
@@ -33,45 +33,45 @@ func TestNoContractPost(t *testing.T) {
 	_, err := chain.PostRequestSync(req.WithIotas(2), nil)
 	require.NoError(t, err)
 	env.WaitPublisher()
-	chain.CheckControlAddresses()
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
+	chain.AssertControlAddresses()
 }
 
 func TestNoContractView(t *testing.T) {
 	env := solo.New(t, false, false)
 	env.EnablePublisher(true)
 	chain := env.NewChain(nil, "chain1")
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 
 	_, err := chain.CallView("dummyContract", "dummyEP")
 	require.Error(t, err)
 	env.WaitPublisher()
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 }
 
 func TestNoEPPost(t *testing.T) {
 	env := solo.New(t, false, false)
 	env.EnablePublisher(true)
 	chain := env.NewChain(nil, "chain1")
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 
 	req := solo.NewCallParams(root.Contract.Name, "dummyEP")
 	_, err := chain.PostRequestSync(req.WithIotas(2), nil)
 	require.NoError(t, err)
 	env.WaitPublisher()
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 }
 
 func TestNoEPView(t *testing.T) {
 	env := solo.New(t, false, false)
 	env.EnablePublisher(true)
 	chain := env.NewChain(nil, "chain1")
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 
 	_, err := chain.CallView(root.Contract.Name, "dummyEP")
 	require.Error(t, err)
 	env.WaitPublisher()
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 }
 
 func TestOkCall(t *testing.T) {
@@ -84,22 +84,22 @@ func TestOkCall(t *testing.T) {
 	req.WithIotas(2)
 	_, err := chain.PostRequestSync(req, nil)
 	require.NoError(t, err)
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 	env.WaitPublisher()
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 }
 
 func TestNoTokens(t *testing.T) {
 	env := solo.New(t, false, false)
 	env.EnablePublisher(true)
 	chain := env.NewChain(nil, "chain1")
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 
 	req := solo.NewCallParams(governance.Contract.Name, governance.FuncSetChainInfo.Name,
 		governance.ParamOwnerFee, 0, governance.ParamValidatorFee, 0)
 	_, err := chain.PostRequestSync(req, nil)
 	require.Error(t, err)
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 	env.WaitPublisher()
-	chain.CheckControlAddresses()
+	chain.AssertControlAddresses()
 }
