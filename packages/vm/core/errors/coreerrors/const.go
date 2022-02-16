@@ -1,4 +1,4 @@
-package commonerrors
+package coreerrors
 
 var ErrUntypedError = RegisterGlobalError("%v")
 var ErrErrorAlreadyRegistered = RegisterGlobalError("Error with id %v already registered")

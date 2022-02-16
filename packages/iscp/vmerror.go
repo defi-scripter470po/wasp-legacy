@@ -1,4 +1,4 @@
-package vmerrors
+package iscp
 
 import (
 	"encoding/json"
@@ -7,36 +7,40 @@ import (
 	"github.com/iotaledger/wasp/packages/hashing"
 	"golang.org/x/xerrors"
 	"hash/crc32"
+	"math"
 )
 
-type ErrorDefinition struct {
-	prefixId      uint32
+const VMErrorMessageLimit = math.MaxUint16
+
+type VMErrorTemplate struct {
+	prefixId      Hname
 	id            uint16
 	messageFormat string
 }
 
-func NewErrorDefinition(prefixId uint32, errorId uint16, messageFormat string) *ErrorDefinition {
-	return &ErrorDefinition{prefixId: prefixId, id: errorId, messageFormat: messageFormat}
+func NewVMErrorTemplate(prefixId Hname, errorId uint16, messageFormat string) *VMErrorTemplate {
+
+	return &VMErrorTemplate{prefixId: prefixId, id: errorId, messageFormat: messageFormat}
 }
 
-func (e *ErrorDefinition) Error() string {
+func (e *VMErrorTemplate) Error() string {
 	return e.messageFormat
 }
 
-func (e *ErrorDefinition) PrefixId() uint32 {
+func (e *VMErrorTemplate) PrefixId() Hname {
 	return e.prefixId
 }
 
-func (e *ErrorDefinition) Id() uint16 {
+func (e *VMErrorTemplate) Id() uint16 {
 	return e.id
 }
 
-func (e *ErrorDefinition) MessageFormat() string {
+func (e *VMErrorTemplate) MessageFormat() string {
 	return e.messageFormat
 }
 
-func (e *ErrorDefinition) Create(params ...interface{}) *Error {
-	return &Error{
+func (e *VMErrorTemplate) Create(params ...interface{}) *VMError {
+	return &VMError{
 		prefixId:      e.PrefixId(),
 		id:            e.Id(),
 		messageFormat: e.MessageFormat(),
@@ -44,34 +48,38 @@ func (e *ErrorDefinition) Create(params ...interface{}) *Error {
 	}
 }
 
-func (e *ErrorDefinition) Panic(params ...interface{}) {
+func (e *VMErrorTemplate) Panic(params ...interface{}) {
 	panic(e.Create(params...))
 }
 
-func (e *ErrorDefinition) Serialize(mu *marshalutil.MarshalUtil) {
+func (e *VMErrorTemplate) Serialize(mu *marshalutil.MarshalUtil) {
 	messageFormatBytes := []byte(e.MessageFormat())
 
-	mu.WriteUint32(e.PrefixId()).
+	mu.WriteUint32(uint32(e.PrefixId())).
 		WriteUint16(e.Id()).
 		WriteUint16(uint16(len(messageFormatBytes))).
 		WriteBytes(messageFormatBytes)
 }
 
-func (e *ErrorDefinition) Bytes() []byte {
+func (e *VMErrorTemplate) Bytes() []byte {
 	mu := marshalutil.New()
 	e.Serialize(mu)
 	return mu.Bytes()
 }
 
-func ErrorDefinitionFromMarshalUtil(mu *marshalutil.MarshalUtil) (*ErrorDefinition, error) {
+func VMErrorTemplateFromMarshalUtil(mu *marshalutil.MarshalUtil) (*VMErrorTemplate, error) {
 	var err error
 	var messageLength uint16
 
-	e := ErrorDefinition{}
+	e := VMErrorTemplate{}
 
-	if e.prefixId, err = mu.ReadUint32(); err != nil {
+	var prefixId uint32
+
+	if prefixId, err = mu.ReadUint32(); err != nil {
 		return nil, err
 	}
+
+	e.prefixId = Hname(prefixId)
 
 	if e.id, err = mu.ReadUint16(); err != nil {
 		return nil, err
@@ -90,30 +98,30 @@ func ErrorDefinitionFromMarshalUtil(mu *marshalutil.MarshalUtil) (*ErrorDefiniti
 	return &e, nil
 }
 
-type Error struct {
-	prefixId      uint32
+type VMError struct {
+	prefixId      Hname
 	id            uint16
 	messageFormat string
 	params        []interface{}
 }
 
-func (e *Error) PrefixId() uint32 {
+func (e *VMError) PrefixId() Hname {
 	return e.prefixId
 }
 
-func (e *Error) Id() uint16 {
+func (e *VMError) Id() uint16 {
 	return e.id
 }
 
-func (e *Error) MessageFormat() string {
+func (e *VMError) MessageFormat() string {
 	return e.messageFormat
 }
 
-func (e *Error) Params() []interface{} {
+func (e *VMError) Params() []interface{} {
 	return e.params
 }
 
-func (e *Error) RequestMessageFormat(resolver ErrorMessageResolver) error {
+func (e *VMError) RequestMessageFormat(resolver VMErrorMessageResolver) error {
 	var err error
 
 	if e.messageFormat, err = resolver(e); err != nil {
@@ -123,11 +131,11 @@ func (e *Error) RequestMessageFormat(resolver ErrorMessageResolver) error {
 	return nil
 }
 
-func (e *Error) HasMessageFormat() bool {
+func (e *VMError) HasMessageFormat() bool {
 	return e.MessageFormat() != ""
 }
 
-func (e *Error) Error() string {
+func (e *VMError) Error() string {
 	if !e.HasMessageFormat() {
 		return ""
 	}
@@ -135,11 +143,11 @@ func (e *Error) Error() string {
 	return fmt.Sprintf(e.MessageFormat(), e.Params()...)
 }
 
-func (e *Error) Definition() ErrorDefinition {
-	return ErrorDefinition{prefixId: e.PrefixId(), id: e.Id(), messageFormat: e.MessageFormat()}
+func (e *VMError) Definition() VMErrorTemplate {
+	return VMErrorTemplate{prefixId: e.PrefixId(), id: e.Id(), messageFormat: e.MessageFormat()}
 }
 
-func (e *Error) Hash() uint32 {
+func (e *VMError) Hash() uint32 {
 	if !e.HasMessageFormat() {
 		return 0
 	}
@@ -148,7 +156,7 @@ func (e *Error) Hash() uint32 {
 	return hash
 }
 
-func (e *Error) serializeParams(mu *marshalutil.MarshalUtil) {
+func (e *VMError) serializeParams(mu *marshalutil.MarshalUtil) {
 	bytes, err := json.Marshal(e.Params())
 
 	if err != nil {
@@ -159,11 +167,11 @@ func (e *Error) serializeParams(mu *marshalutil.MarshalUtil) {
 	mu.WriteBytes(bytes)
 }
 
-func (e *Error) Bytes() []byte {
+func (e *VMError) Bytes() []byte {
 	mu := marshalutil.New()
 	hash := e.Hash()
 
-	mu.WriteUint32(e.PrefixId()).
+	mu.WriteUint32(uint32(e.PrefixId())).
 		WriteUint16(e.Id()).
 		WriteUint32(hash)
 
@@ -173,7 +181,7 @@ func (e *Error) Bytes() []byte {
 	return mu.Bytes()
 }
 
-func (e *Error) deserializeParams(mu *marshalutil.MarshalUtil) error {
+func (e *VMError) deserializeParams(mu *marshalutil.MarshalUtil) error {
 	var err error
 	var paramLength uint16
 	var params []byte
@@ -193,17 +201,20 @@ func (e *Error) deserializeParams(mu *marshalutil.MarshalUtil) error {
 	return err
 }
 
-type ErrorMessageResolver func(*Error) (string, error)
+type VMErrorMessageResolver func(*VMError) (string, error)
 
-func ErrorFromBytes(mu *marshalutil.MarshalUtil, errorMessageResolver ErrorMessageResolver) (*Error, error) {
+func VMErrorFromMarshalUtil(mu *marshalutil.MarshalUtil, errorMessageResolver VMErrorMessageResolver) (*VMError, error) {
 	var err error
 	var hash uint32
 
-	blockError := Error{}
+	blockError := VMError{}
 
-	if blockError.prefixId, err = mu.ReadUint32(); err != nil {
+	var prefixId uint32
+	if prefixId, err = mu.ReadUint32(); err != nil {
 		return nil, err
 	}
+
+	blockError.prefixId = Hname(prefixId)
 
 	if blockError.id, err = mu.ReadUint16(); err != nil {
 		return nil, err
@@ -247,7 +258,7 @@ func GetErrorIdFromMessageFormat(messageFormat string) uint16 {
 	return errorId
 }
 
-func IsDefinition(error Error, definition ErrorDefinition) bool {
+func IsDefinition(error VMError, definition VMErrorTemplate) bool {
 	if error.Id() == definition.Id() && error.PrefixId() == definition.PrefixId() {
 		return true
 	}
@@ -255,7 +266,7 @@ func IsDefinition(error Error, definition ErrorDefinition) bool {
 	return false
 }
 
-func Is(error *Error, errorComp *Error) bool {
+func Is(error *VMError, errorComp *VMError) bool {
 	if error.Id() == errorComp.Id() &&
 		error.PrefixId() == errorComp.PrefixId() {
 		return true
@@ -264,6 +275,6 @@ func Is(error *Error, errorComp *Error) bool {
 	return false
 }
 
-func Panic(definition ErrorDefinition, params ...interface{}) {
+func Panic(definition VMErrorTemplate, params ...interface{}) {
 	panic(definition.Create(params...))
 }
