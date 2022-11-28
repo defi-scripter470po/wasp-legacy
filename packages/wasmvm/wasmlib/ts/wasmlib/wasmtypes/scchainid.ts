@@ -2,26 +2,31 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {panic} from "../sandbox";
-import * as wasmtypes from "./index";
+import {WasmDecoder, WasmEncoder, zeroes} from "./codec";
+import {Proxy} from "./proxy";
+import {addressFromBytes, addressFromString, addressToString, ScAddress, ScAddressAlias} from "./scaddress";
+import {bytesCompare} from "./scbytes";
 
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
 export const ScChainIDLength = 32;
 
 export class ScChainID {
-    id: u8[] = wasmtypes.zeroes(ScChainIDLength);
+    id: Uint8Array = zeroes(ScChainIDLength);
 
-    public address(): wasmtypes.ScAddress {
-        const buf: u8[] = [wasmtypes.ScAddressAlias];
-        return wasmtypes.addressFromBytes(buf.concat(this.id));
+    public address(): ScAddress {
+        const buf = new Uint8Array(this.id.length + 1);
+        buf[0] = ScAddressAlias as u8;
+        buf.set(this.id, 1);
+        return addressFromBytes(buf);
     }
 
     public equals(other: ScChainID): bool {
-        return wasmtypes.bytesCompare(this.id, other.id) == 0;
+        return bytesCompare(this.id, other.id) == 0;
     }
 
     // convert to byte array representation
-    public toBytes(): u8[] {
+    public toBytes(): Uint8Array {
         return chainIDToBytes(this);
     }
 
@@ -33,16 +38,16 @@ export class ScChainID {
 
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
-export function chainIDDecode(dec: wasmtypes.WasmDecoder): ScChainID {
+export function chainIDDecode(dec: WasmDecoder): ScChainID {
     return chainIDFromBytesUnchecked(dec.fixedBytes(ScChainIDLength));
 }
 
-export function chainIDEncode(enc: wasmtypes.WasmEncoder, value: ScChainID): void {
+export function chainIDEncode(enc: WasmEncoder, value: ScChainID): void {
     enc.fixedBytes(value.id, ScChainIDLength);
 }
 
-export function chainIDFromBytes(buf: u8[]): ScChainID {
-    if (buf.length == 0) {
+export function chainIDFromBytes(buf: Uint8Array | null): ScChainID {
+    if (buf === null || buf.length == 0) {
         return new ScChainID();
     }
     if (buf.length != ScChainIDLength) {
@@ -51,23 +56,23 @@ export function chainIDFromBytes(buf: u8[]): ScChainID {
     return chainIDFromBytesUnchecked(buf);
 }
 
-export function chainIDToBytes(value: ScChainID): u8[] {
+export function chainIDToBytes(value: ScChainID): Uint8Array {
     return value.id;
 }
 
 export function chainIDFromString(value: string): ScChainID {
-    const addr = wasmtypes.addressFromString(value);
-    if (addr.id[0] != wasmtypes.ScAddressAlias) {
+    const addr = addressFromString(value);
+    if (addr.id[0] != ScAddressAlias) {
         panic("invalid ChainID address type");
     }
     return chainIDFromBytes(addr.id.slice(1));
 }
 
 export function chainIDToString(value: ScChainID): string {
-    return wasmtypes.addressToString(value.address());
+    return addressToString(value.address());
 }
 
-function chainIDFromBytesUnchecked(buf: u8[]): ScChainID {
+function chainIDFromBytesUnchecked(buf: Uint8Array): ScChainID {
     let o = new ScChainID();
     o.id = buf.slice(0);
     return o;
@@ -76,9 +81,9 @@ function chainIDFromBytesUnchecked(buf: u8[]): ScChainID {
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
 export class ScImmutableChainID {
-    proxy: wasmtypes.Proxy;
+    proxy: Proxy;
 
-    constructor(proxy: wasmtypes.Proxy) {
+    constructor(proxy: Proxy) {
         this.proxy = proxy;
     }
 
