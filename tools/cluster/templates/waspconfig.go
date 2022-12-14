@@ -17,7 +17,7 @@ type WaspConfigParams struct {
 	OwnerAddress                 string
 }
 
-const WaspConfig = `
+var WaspConfig = `
 {
   "app": {
     "checkForUpdates": true,
