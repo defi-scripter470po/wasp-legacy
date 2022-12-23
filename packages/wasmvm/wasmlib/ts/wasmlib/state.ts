@@ -1,44 +1,43 @@
 // Copyright 2020 IOTA Stiftung
 // SPDX-License-Identifier: Apache-2.0
 
-import * as wasmtypes from "./wasmtypes"
-import {IKvStore} from "./wasmtypes"
 import {stateDelete, stateExists, stateGet, stateSet} from "./host";
+import {IKvStore, Proxy} from "./wasmtypes/proxy";
 
 export class ScImmutableState {
-    exists(key: u8[]): bool {
+    exists(key: Uint8Array): bool {
         return stateExists(key);
     }
 
-    get(key: u8[]): u8[] {
+    get(key: Uint8Array): Uint8Array {
         const val = stateGet(key);
-        return val === null ? [] : val;
+        return val === null ? new Uint8Array(0) : val;
     }
 }
 
 export class ScState implements IKvStore {
-    public static proxy(): wasmtypes.Proxy {
-        return new wasmtypes.Proxy(new ScState());
+    public static proxy(): Proxy {
+        return new Proxy(new ScState());
     }
 
-    delete(key: u8[]): void {
+    delete(key: Uint8Array): void {
         stateDelete(key);
     }
 
-    exists(key: u8[]): bool {
+    exists(key: Uint8Array): bool {
         return stateExists(key);
     }
 
-    get(key: u8[]): u8[] {
+    get(key: Uint8Array): Uint8Array {
         const val = stateGet(key);
-        return val === null ? [] : val;
+        return val === null ? new Uint8Array(0) : val;
     }
 
     public immutable(): ScImmutableState {
         return this;
     }
 
-    set(key: u8[], value: u8[]): void {
+    set(key: Uint8Array, value: Uint8Array): void {
         stateSet(key, value);
     }
 }

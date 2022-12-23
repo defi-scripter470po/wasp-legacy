@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {panic} from "../sandbox";
-import * as wasmtypes from "./index";
+import {concat, hexDecode, hexEncode, WasmDecoder, WasmEncoder, zeroes} from "./codec";
+import {uint16FromBytes, uint16FromString, uint16ToBytes, uint16ToString} from "./scuint16";
+import {Proxy} from "./proxy";
+import {bytesCompare} from "./scbytes";
 
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
@@ -10,14 +13,14 @@ export const ScRequestIDLength = 34;
 const RequestIDSeparator = "-"
 
 export class ScRequestID {
-    id: u8[] = wasmtypes.zeroes(ScRequestIDLength);
+    id: Uint8Array = zeroes(ScRequestIDLength);
 
     public equals(other: ScRequestID): bool {
-        return wasmtypes.bytesCompare(this.id, other.id) == 0;
+        return bytesCompare(this.id, other.id) == 0;
     }
 
     // convert to byte array representation
-    public toBytes(): u8[] {
+    public toBytes(): Uint8Array {
         return requestIDToBytes(this);
     }
 
@@ -29,16 +32,16 @@ export class ScRequestID {
 
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
-export function requestIDDecode(dec: wasmtypes.WasmDecoder): ScRequestID {
+export function requestIDDecode(dec: WasmDecoder): ScRequestID {
     return requestIDFromBytesUnchecked(dec.fixedBytes(ScRequestIDLength));
 }
 
-export function requestIDEncode(enc: wasmtypes.WasmEncoder, value: ScRequestID): void {
+export function requestIDEncode(enc: WasmEncoder, value: ScRequestID): void {
     enc.fixedBytes(value.id, ScRequestIDLength);
 }
 
-export function requestIDFromBytes(buf: u8[]): ScRequestID {
-    if (buf.length == 0) {
+export function requestIDFromBytes(buf: Uint8Array | null): ScRequestID {
+    if (buf === null || buf.length == 0) {
         return new ScRequestID();
     }
     if (buf.length != ScRequestIDLength) {
@@ -51,25 +54,19 @@ export function requestIDFromBytes(buf: u8[]): ScRequestID {
     return requestIDFromBytesUnchecked(buf);
 }
 
-export function requestIDToBytes(value: ScRequestID): u8[] {
+export function requestIDToBytes(value: ScRequestID): Uint8Array {
     return value.id;
 }
 
 export function requestIDFromString(value: string): ScRequestID {
-    let elts = value.split(RequestIDSeparator);
-    let index = wasmtypes.uint16ToBytes(wasmtypes.uint16FromString(elts[0]));
-    let buf = wasmtypes.hexDecode(elts[1])
-    return requestIDFromBytes(buf.concat(index));
+    return requestIDFromBytes(hexDecode(value));
 }
 
 export function requestIDToString(value: ScRequestID): string {
-    let reqID = requestIDToBytes(value)
-    let txID = wasmtypes.hexEncode(reqID.slice(0, ScRequestIDLength-2))
-    let index = wasmtypes.uint16FromBytes(reqID.slice(ScRequestIDLength-2))
-    return wasmtypes.uint16ToString(index) + RequestIDSeparator + txID;
+    return hexEncode(value.id);
 }
 
-function requestIDFromBytesUnchecked(buf: u8[]): ScRequestID {
+function requestIDFromBytesUnchecked(buf: Uint8Array): ScRequestID {
     let o = new ScRequestID();
     o.id = buf.slice(0);
     return o;
@@ -78,9 +75,9 @@ function requestIDFromBytesUnchecked(buf: u8[]): ScRequestID {
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
 export class ScImmutableRequestID {
-    proxy: wasmtypes.Proxy;
+    proxy: Proxy;
 
-    constructor(proxy: wasmtypes.Proxy) {
+    constructor(proxy: Proxy) {
         this.proxy = proxy;
     }
 

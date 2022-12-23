@@ -2,23 +2,24 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {panic} from "../sandbox";
-import * as wasmtypes from "./index";
+import {WasmDecoder, WasmEncoder} from "./codec";
+import {Proxy} from "./proxy";
 
 export const ScBoolLength = 1;
 export const ScBoolFalse = 0x00
-export const ScBoolTrue = 0xff
+export const ScBoolTrue = 0x01
 
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
-export function boolDecode(dec: wasmtypes.WasmDecoder): bool {
+export function boolDecode(dec: WasmDecoder): bool {
     return dec.byte() != ScBoolFalse;
 }
 
-export function boolEncode(enc: wasmtypes.WasmEncoder, value: bool): void {
+export function boolEncode(enc: WasmEncoder, value: bool): void {
     enc.byte((value ? ScBoolTrue : ScBoolFalse) as u8);
 }
 
-export function boolFromBytes(buf: u8[]): bool {
+export function boolFromBytes(buf: Uint8Array): bool {
     if (buf.length == 0) {
         return false;
     }
@@ -34,8 +35,10 @@ export function boolFromBytes(buf: u8[]): bool {
     return true;
 }
 
-export function boolToBytes(value: bool): u8[] {
-    return [(value ? ScBoolTrue : ScBoolFalse) as u8];
+export function boolToBytes(value: bool): Uint8Array {
+    const buf = new Uint8Array(ScBoolLength);
+    buf[0] = (value ? ScBoolTrue : ScBoolFalse) as u8;
+    return buf;
 }
 
 export function boolFromString(value: string): bool {
@@ -56,9 +59,9 @@ export function boolToString(value: bool): string {
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
 export class ScImmutableBool {
-    proxy: wasmtypes.Proxy;
+    proxy: Proxy;
 
-    constructor(proxy: wasmtypes.Proxy) {
+    constructor(proxy: Proxy) {
         this.proxy = proxy;
     }
 

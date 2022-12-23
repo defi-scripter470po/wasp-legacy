@@ -1,23 +1,24 @@
 // Copyright 2020 IOTA Stiftung
 // SPDX-License-Identifier: Apache-2.0
 
-import { panic } from "../sandbox";
-import * as wasmtypes from "./index";
-import {addressToBytes} from "./index";
+import {panic} from "../sandbox";
+import {hexDecode, hexEncode, WasmDecoder, WasmEncoder, zeroes} from "./codec";
+import {Proxy} from "./proxy";
+import {bytesCompare} from "./scbytes";
 
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
 export const ScNftIDLength = 32;
 
 export class ScNftID {
-    id: u8[] = wasmtypes.zeroes(ScNftIDLength);
+    id: Uint8Array = zeroes(ScNftIDLength);
 
     public equals(other: ScNftID): bool {
-        return wasmtypes.bytesCompare(this.id, other.id) == 0;
+        return bytesCompare(this.id, other.id) == 0;
     }
 
     // convert to byte array representation
-    public toBytes(): u8[] {
+    public toBytes(): Uint8Array {
         return nftIDToBytes(this);
     }
 
@@ -29,16 +30,16 @@ export class ScNftID {
 
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
-export function nftIDDecode(dec: wasmtypes.WasmDecoder): ScNftID {
+export function nftIDDecode(dec: WasmDecoder): ScNftID {
     return nftIDFromBytesUnchecked(dec.fixedBytes(ScNftIDLength));
 }
 
-export function nftIDEncode(enc: wasmtypes.WasmEncoder, value: ScNftID): void {
+export function nftIDEncode(enc: WasmEncoder, value: ScNftID): void {
     enc.fixedBytes(value.id, ScNftIDLength);
 }
 
-export function nftIDFromBytes(buf: u8[]): ScNftID {
-    if (buf.length == 0) {
+export function nftIDFromBytes(buf: Uint8Array | null): ScNftID {
+    if (buf === null || buf.length == 0) {
         return new ScNftID();
     }
     if (buf.length != ScNftIDLength) {
@@ -47,19 +48,19 @@ export function nftIDFromBytes(buf: u8[]): ScNftID {
     return nftIDFromBytesUnchecked(buf);
 }
 
-export function nftIDToBytes(value: ScNftID): u8[] {
+export function nftIDToBytes(value: ScNftID): Uint8Array {
     return value.id;
 }
 
 export function nftIDFromString(value: string): ScNftID {
-    return nftIDFromBytes(wasmtypes.hexDecode(value.slice(2)));
+    return nftIDFromBytes(hexDecode(value));
 }
 
 export function nftIDToString(value: ScNftID): string {
-    return "0x"+wasmtypes.hexEncode(nftIDToBytes(value));
+    return hexEncode(value.id);
 }
 
-function nftIDFromBytesUnchecked(buf: u8[]): ScNftID {
+function nftIDFromBytesUnchecked(buf: Uint8Array): ScNftID {
     let o = new ScNftID();
     o.id = buf.slice(0);
     return o;
@@ -68,9 +69,9 @@ function nftIDFromBytesUnchecked(buf: u8[]): ScNftID {
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
 export class ScImmutableNftID {
-    proxy: wasmtypes.Proxy;
+    proxy: Proxy;
 
-    constructor(proxy: wasmtypes.Proxy) {
+    constructor(proxy: Proxy) {
         this.proxy = proxy;
     }
 

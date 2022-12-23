@@ -1,50 +1,71 @@
 // Copyright 2020 IOTA Stiftung
 // SPDX-License-Identifier: Apache-2.0
 
-import * as wasmtypes from "./index";
+import {hexDecode, hexEncode, WasmDecoder, WasmEncoder} from "./codec";
+import {Proxy} from "./proxy";
 
-export function bytesCompare(lhs: u8[], rhs: u8[]): i32 {
+export function bytesCompare(lhs: Uint8Array, rhs: Uint8Array): i32 {
     const size = (lhs.length < rhs.length) ? lhs.length : rhs.length;
     for (let i = 0; i < size; i++) {
         if (lhs[i] != rhs[i]) {
-            return (lhs[i] > rhs[i]) ? 1 : -1
+            return (lhs[i] > rhs[i]) ? 1 : -1;
         }
     }
     return (lhs.length > size) ? 1 : (rhs.length > size) ? -1 : 0;
 }
 
+export function bytesEquals(lhs: Uint8Array, rhs: Uint8Array): bool {
+    if (lhs.length != rhs.length) {
+        return false;
+    }
+    for (let i = 0; i < lhs.length; i++) {
+        if (lhs[i] != rhs[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
-export function bytesDecode(dec: wasmtypes.WasmDecoder): u8[] {
+export function bytesDecode(dec: WasmDecoder): Uint8Array {
     return dec.bytes();
 }
 
-export function bytesEncode(enc: wasmtypes.WasmEncoder, value: u8[]): void {
+export function bytesEncode(enc: WasmEncoder, value: Uint8Array): void {
     enc.bytes(value);
 }
 
-export function bytesFromBytes(buf: u8[]): u8[] {
+export function bytesFromBytes(buf: Uint8Array): Uint8Array {
     return buf;
 }
 
-export function bytesToBytes(buf: u8[]): u8[] {
+export function bytesFromUint8Array(arr: Uint8Array): Uint8Array {
+    return arr.slice();
+}
+
+export function bytesToBytes(buf: Uint8Array): Uint8Array {
     return buf;
 }
 
-export function bytesFromString(value: string): u8[] {
-    return wasmtypes.hexDecode(value);
+export function bytesToUint8Array(buf: Uint8Array): Uint8Array {
+    return buf.slice();
 }
 
-export function bytesToString(value: u8[]): string {
-    return wasmtypes.hexEncode(value);
+export function bytesFromString(value: string): Uint8Array {
+    return hexDecode(value);
+}
+
+export function bytesToString(value: Uint8Array): string {
+    return hexEncode(value);
 }
 
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
 export class ScImmutableBytes {
-    proxy: wasmtypes.Proxy;
+    proxy: Proxy;
 
-    constructor(proxy: wasmtypes.Proxy) {
+    constructor(proxy: Proxy) {
         this.proxy = proxy;
     }
 
@@ -56,7 +77,7 @@ export class ScImmutableBytes {
         return bytesToString(this.value());
     }
 
-    value(): u8[] {
+    value(): Uint8Array {
         return bytesFromBytes(this.proxy.get());
     }
 }
@@ -68,7 +89,7 @@ export class ScMutableBytes extends ScImmutableBytes {
         this.proxy.delete();
     }
 
-    setValue(value: u8[]): void {
+    setValue(value: Uint8Array): void {
         this.proxy.set(bytesToBytes(value));
     }
 }

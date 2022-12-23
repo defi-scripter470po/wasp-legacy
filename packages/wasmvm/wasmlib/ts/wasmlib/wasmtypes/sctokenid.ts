@@ -1,23 +1,24 @@
 // Copyright 2020 IOTA Stiftung
 // SPDX-License-Identifier: Apache-2.0
 
-import { panic } from "../sandbox";
-import * as wasmtypes from "./index";
-import {addressToBytes} from "./index";
+import {panic} from "../sandbox";
+import {hexDecode, hexEncode, WasmDecoder, WasmEncoder, zeroes} from "./codec";
+import {Proxy} from "./proxy";
+import {bytesCompare} from "./scbytes";
 
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
 export const ScTokenIDLength = 38;
 
 export class ScTokenID {
-    id: u8[] = wasmtypes.zeroes(ScTokenIDLength);
+    id: Uint8Array = zeroes(ScTokenIDLength);
 
     public equals(other: ScTokenID): bool {
-        return wasmtypes.bytesCompare(this.id, other.id) == 0;
+        return bytesCompare(this.id, other.id) == 0;
     }
 
     // convert to byte array representation
-    public toBytes(): u8[] {
+    public toBytes(): Uint8Array {
         return tokenIDToBytes(this);
     }
 
@@ -29,16 +30,16 @@ export class ScTokenID {
 
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
-export function tokenIDDecode(dec: wasmtypes.WasmDecoder): ScTokenID {
+export function tokenIDDecode(dec: WasmDecoder): ScTokenID {
     return tokenIDFromBytesUnchecked(dec.fixedBytes(ScTokenIDLength));
 }
 
-export function tokenIDEncode(enc: wasmtypes.WasmEncoder, value: ScTokenID): void {
+export function tokenIDEncode(enc: WasmEncoder, value: ScTokenID): void {
     enc.fixedBytes(value.id, ScTokenIDLength);
 }
 
-export function tokenIDFromBytes(buf: u8[]): ScTokenID {
-    if (buf.length == 0) {
+export function tokenIDFromBytes(buf: Uint8Array | null): ScTokenID {
+    if (buf === null || buf.length == 0) {
         return new ScTokenID();
     }
     if (buf.length != ScTokenIDLength) {
@@ -47,19 +48,19 @@ export function tokenIDFromBytes(buf: u8[]): ScTokenID {
     return tokenIDFromBytesUnchecked(buf);
 }
 
-export function tokenIDToBytes(value: ScTokenID): u8[] {
+export function tokenIDToBytes(value: ScTokenID): Uint8Array {
     return value.id;
 }
 
 export function tokenIDFromString(value: string): ScTokenID {
-    return tokenIDFromBytes(wasmtypes.hexDecode(value.slice(2)));
+    return tokenIDFromBytes(hexDecode(value));
 }
 
 export function tokenIDToString(value: ScTokenID): string {
-    return "0x"+wasmtypes.hexEncode(tokenIDToBytes(value));
+    return hexEncode(value.id);
 }
 
-function tokenIDFromBytesUnchecked(buf: u8[]): ScTokenID {
+function tokenIDFromBytesUnchecked(buf: Uint8Array): ScTokenID {
     let o = new ScTokenID();
     o.id = buf.slice(0);
     return o;
@@ -68,9 +69,9 @@ function tokenIDFromBytesUnchecked(buf: u8[]): ScTokenID {
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
 export class ScImmutableTokenID {
-    proxy: wasmtypes.Proxy;
+    proxy: Proxy;
 
-    constructor(proxy: wasmtypes.Proxy) {
+    constructor(proxy: Proxy) {
         this.proxy = proxy;
     }
 

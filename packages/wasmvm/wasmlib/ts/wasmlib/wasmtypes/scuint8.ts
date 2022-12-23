@@ -2,21 +2,22 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {panic} from "../sandbox";
-import * as wasmtypes from "./index";
+import {uintFromString, WasmDecoder, WasmEncoder} from "./codec";
+import {Proxy} from "./proxy";
 
 export const ScUint8Length = 1;
 
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
-export function uint8Decode(dec: wasmtypes.WasmDecoder): u8 {
+export function uint8Decode(dec: WasmDecoder): u8 {
     return dec.byte();
 }
 
-export function uint8Encode(enc: wasmtypes.WasmEncoder, value: u8): void {
+export function uint8Encode(enc: WasmEncoder, value: u8): void {
     enc.byte(value);
 }
 
-export function uint8FromBytes(buf: u8[]): u8 {
+export function uint8FromBytes(buf: Uint8Array): u8 {
     if (buf.length == 0) {
         return 0;
     }
@@ -26,12 +27,14 @@ export function uint8FromBytes(buf: u8[]): u8 {
     return buf[0];
 }
 
-export function uint8ToBytes(value: u8): u8[] {
-    return [value];
+export function uint8ToBytes(value: u8): Uint8Array {
+    const buf = new Uint8Array(ScUint8Length);
+    buf[0] = value as u8;
+    return buf;
 }
 
 export function uint8FromString(value: string): u8 {
-    return wasmtypes.uintFromString(value, 8) as u8;
+    return uintFromString(value, 8) as u8;
 }
 
 export function uint8ToString(value: u8): string {
@@ -41,9 +44,9 @@ export function uint8ToString(value: u8): string {
 // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\ // \\
 
 export class ScImmutableUint8 {
-    proxy: wasmtypes.Proxy;
+    proxy: Proxy;
 
-    constructor(proxy: wasmtypes.Proxy) {
+    constructor(proxy: Proxy) {
         this.proxy = proxy;
     }
 
