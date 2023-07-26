@@ -15,7 +15,7 @@ import (
 	"github.com/iotaledger/wasp/packages/testutil/testlogger"
 )
 
-func TestVarLogIndex(t *testing.T) {
+func TestVarLogIndexBasic(t *testing.T) {
 	log := testlogger.NewLogger(t)
 	defer log.Sync()
 	n := 4
@@ -39,7 +39,7 @@ func TestVarLogIndex(t *testing.T) {
 	require.Equal(t, nextLI, vliLI)
 }
 
-func TestVarLogIndexV2(t *testing.T) {
+func TestVarLogIndexOther(t *testing.T) {
 	log := testlogger.NewLogger(t)
 	defer log.Sync()
 	n := 4
