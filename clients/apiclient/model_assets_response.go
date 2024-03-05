@@ -21,14 +21,14 @@ var _ MappedNullable = &AssetsResponse{}
 type AssetsResponse struct {
 	// The base tokens (uint64 as string)
 	BaseTokens string `json:"baseTokens"`
-	NativeTokens []NativeToken `json:"nativeTokens"`
+	NativeTokens []NativeTokenJSON `json:"nativeTokens"`
 }
 
 // NewAssetsResponse instantiates a new AssetsResponse object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewAssetsResponse(baseTokens string, nativeTokens []NativeToken) *AssetsResponse {
+func NewAssetsResponse(baseTokens string, nativeTokens []NativeTokenJSON) *AssetsResponse {
 	this := AssetsResponse{}
 	this.BaseTokens = baseTokens
 	this.NativeTokens = nativeTokens
@@ -68,9 +68,9 @@ func (o *AssetsResponse) SetBaseTokens(v string) {
 }
 
 // GetNativeTokens returns the NativeTokens field value
-func (o *AssetsResponse) GetNativeTokens() []NativeToken {
+func (o *AssetsResponse) GetNativeTokens() []NativeTokenJSON {
 	if o == nil {
-		var ret []NativeToken
+		var ret []NativeTokenJSON
 		return ret
 	}
 
@@ -79,7 +79,7 @@ func (o *AssetsResponse) GetNativeTokens() []NativeToken {
 
 // GetNativeTokensOk returns a tuple with the NativeTokens field value
 // and a boolean to check if the value has been set.
-func (o *AssetsResponse) GetNativeTokensOk() ([]NativeToken, bool) {
+func (o *AssetsResponse) GetNativeTokensOk() ([]NativeTokenJSON, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -87,7 +87,7 @@ func (o *AssetsResponse) GetNativeTokensOk() ([]NativeToken, bool) {
 }
 
 // SetNativeTokens sets field value
-func (o *AssetsResponse) SetNativeTokens(v []NativeToken) {
+func (o *AssetsResponse) SetNativeTokens(v []NativeTokenJSON) {
 	o.NativeTokens = v
 }
 
